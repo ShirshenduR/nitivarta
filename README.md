@@ -32,4 +32,3 @@ The enquiry form intentionally uses a `mailto:` handoff. It opens the visitor's 
 ## Brand assets
 
 The supplied logo files are in `public/images/`.
-# nitivarta

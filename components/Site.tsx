@@ -340,10 +340,35 @@ function Header() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [menuOpen]);
 
+  const navigateFromMenu = (href: string) => {
+    setMenuOpen(false);
+    // Wait for the menu exit animation before scrolling. Closing it during the
+    // native anchor action can cancel the scroll on mobile browsers.
+    window.setTimeout(() => {
+      const target = document.getElementById(href.slice(1));
+      if (!target) return;
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      window.history.pushState(null, '', href);
+    }, 300);
+  };
+
   return (
     <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
       <div className="header-inner container">
-        <a className="logo-link" href="#top" aria-label="Nitivarta home" onClick={() => setMenuOpen(false)}>
+        <a
+          className="logo-link"
+          href="#top"
+          aria-label="Nitivarta home"
+          onClick={(event) => {
+            if (menuOpen) {
+              event.preventDefault();
+              navigateFromMenu('#top');
+            } else {
+              setMenuOpen(false);
+            }
+          }}
+        >
           <Logo />
         </a>
         <nav className="desktop-nav" aria-label="Main navigation">
@@ -378,13 +403,27 @@ function Header() {
           >
             <div className="container mobile-nav-inner">
               {navItems.map((item, index) => (
-                <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    navigateFromMenu(item.href);
+                  }}
+                >
                   <span>0{index + 1}</span>
                   {item.label}
                   <ArrowUpRight size={18} />
                 </a>
               ))}
-              <a className="button" href="#contact" onClick={() => setMenuOpen(false)}>
+              <a
+                className="button"
+                href="#contact"
+                onClick={(event) => {
+                  event.preventDefault();
+                  navigateFromMenu('#contact');
+                }}
+              >
                 Start a conversation <ArrowUpRight size={17} />
               </a>
             </div>
